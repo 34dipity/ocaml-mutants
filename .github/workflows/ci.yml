@@ -13,9 +13,6 @@ permissions:
 env:
   OPAMRETRIES: "3"
 
-# One run per ref: a newer push supersedes and cancels the older run, so a
-# wedged job can never hold the whole queue hostage behind the group (a hung
-# Windows suite did exactly that once).
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -24,6 +21,7 @@ jobs:
   # Classifies the change so documentation-only pushes skip the OCaml jobs.
   # Skipped required checks count as satisfied for the branch ruleset.
   changes:
+    name: changes
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -31,17 +29,22 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
       - id: classify
         shell: bash
+        env:
+          PREVIOUS_SHA: ${{ github.event.before }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            range="${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
-          elif [ "${{ github.event_name }}" = "push" ] \
-            && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ] \
-            && git rev-parse -q --verify '${{ github.event.before }}^{commit}' > /dev/null; then
-            range="${{ github.event.before }}..${{ github.sha }}"
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            range="${BASE_SHA}..${HEAD_SHA}"
+          elif [ "$GITHUB_EVENT_NAME" = "push" ] \
+            && [ "$PREVIOUS_SHA" != "0000000000000000000000000000000000000000" ] \
+            && git rev-parse -q --verify "${PREVIOUS_SHA}^{commit}" > /dev/null; then
+            range="${PREVIOUS_SHA}..${GITHUB_SHA}"
           else
             echo "code=true" >> "$GITHUB_OUTPUT"
             exit 0
@@ -55,11 +58,13 @@ jobs:
           fi
 
   lint:
+    name: lint
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
       - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
         with:
@@ -70,26 +75,25 @@ jobs:
           taplo check mise.toml .ocaml-mutants.toml .typos.toml committed.toml
           scripts/corpus-v1.toml
       - run: actionlint
-      # head.sha, not the synthetic merge commit that checkout puts at HEAD.
       - name: committed (pull request range)
         if: github.event_name == 'pull_request'
-        run: >-
-          committed ${{ github.event.pull_request.base.sha }}..${{
-          github.event.pull_request.head.sha }}
+        env:
+          COMMIT_RANGE: ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}
+        run: committed "$COMMIT_RANGE"
       - name: committed (pushed head)
         if: github.event_name != 'pull_request'
         run: committed HEAD~..HEAD
 
-  # Formatting, docs, install surface, and opam metadata are compiler-version
-  # independent, so they run once here (and once against the floor toolchain
-  # in dune-minimum) instead of in every matrix row.
   static-checks:
+    name: static-checks
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ocaml/setup-ocaml@ff66428f72b64472e749b22e0ad4dded4b2ddca6 # v3.9.1
         with:
           ocaml-compiler: "5.5.0"
@@ -102,6 +106,7 @@ jobs:
       - run: opam lint ocaml-mutants.opam
 
   test:
+    name: test (${{ matrix.os }}, ${{ matrix.ocaml }})
     needs: changes
     if: needs.changes.outputs.code == 'true'
     strategy:
@@ -112,13 +117,11 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     env:
-      # Every matrix platform supports the full native Dir_cap substrate; a
-      # regression to Unsupported must fail the suite, not silently skip.
       OCAML_MUTANTS_DIRCAP_REQUIRE_NATIVE: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # Python drives the @schema-validation and dogfood rules; @runtest is
-      # pure OCaml so the opam with-test path needs no Python.
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.15"
@@ -134,6 +137,7 @@ jobs:
       - run: opam exec -- dune build @dogfood-fast
 
   dune-minimum:
+    name: dune-minimum (${{ matrix.os }})
     needs: changes
     if: needs.changes.outputs.code == 'true'
     strategy:
@@ -146,6 +150,8 @@ jobs:
       OCAML_MUTANTS_DIRCAP_REQUIRE_NATIVE: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.15"
@@ -163,12 +169,15 @@ jobs:
       - run: opam exec -- dune build @dogfood-fast
 
   dogfood-list:
+    name: dogfood-list
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.15"
@@ -181,12 +190,15 @@ jobs:
         run: opam exec -- sh scripts/dogfood-list.sh
 
   package-install:
+    name: package-install
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ocaml/setup-ocaml@ff66428f72b64472e749b22e0ad4dded4b2ddca6 # v3.9.1
         with:
           ocaml-compiler: "5.5.0"
@@ -200,9 +212,6 @@ jobs:
       - run: test -f "$(opam var share)/ocaml-mutants/json-schema.md"
       - run: test -z "$(find "$(opam var lib)/ocaml-mutants" -name '*.cmi' -print -quit)"
 
-  # The one status check branch protection requires,
-  # named the same in every P4suta repository.
-  # It passes only when every job it needs succeeded or was skipped.
   required:
     name: required
     if: always()

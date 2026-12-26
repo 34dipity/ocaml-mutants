@@ -48,6 +48,28 @@ def _contract(suite: str, group: str, index: int) -> subprocess.CompletedProcess
 class FocusedContracts(unittest.TestCase):
     """Propagate native assertion failures to unittest."""
 
+    def test_help_links_to_project_issues(self) -> None:
+        opam = shutil.which("opam")
+        if opam is None:
+            self.fail("opam is required to run the CLI.")
+        help_text = subprocess.run(
+            [
+                opam,
+                "exec",
+                "--",
+                "dune",
+                "exec",
+                "./bin/main.exe",
+                "--",
+                "--help=plain",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=True,
+        ).stdout
+        self.assertIn("https://github.com/34dipity/ocaml-mutants/issues", help_text)
+
     def test_custom_stage_requires_parallel_consent(self) -> None:
         opam = shutil.which("opam")
         if opam is None:

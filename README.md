@@ -1,6 +1,6 @@
 # ocaml-mutants
 
-[![CI](https://github.com/P4suta/ocaml-mutants/actions/workflows/ci.yml/badge.svg)](https://github.com/P4suta/ocaml-mutants/actions/workflows/ci.yml)
+[![CI](https://github.com/34dipity/ocaml-mutants/actions/workflows/ci.yml/badge.svg)](https://github.com/34dipity/ocaml-mutants/actions/workflows/ci.yml)
 
 `ocaml-mutants` is a type-aware mutation testing CLI for modern Dune projects.
 Run it at the root of a project: it performs a normal Dune build, reads compiler

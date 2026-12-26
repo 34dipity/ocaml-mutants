@@ -2,7 +2,7 @@
 (name ocaml-mutants)
 (version 0.1.0)
 (generate_opam_files true)
-(source (github P4suta/ocaml-mutants))
+(source (github 34dipity/ocaml-mutants))
 (license "MIT OR Apache-2.0")
 (authors "Yasunobu <ocaml.bagged925@slmails.com>")
 (maintainers "Yasunobu <ocaml.bagged925@slmails.com>")

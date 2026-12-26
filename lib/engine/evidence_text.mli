@@ -5,11 +5,11 @@ type t = {
 }
 
 val normalize : string -> t
-(** [normalize raw] preserves every well-formed UTF-8 byte and replaces each
-    byte that cannot participate in a well-formed scalar encoding with [?].
-    The replacement is deliberately one byte wide, so byte-oriented capture
-    limits and offsets remain truthful. [retained_raw_sha256] identifies the
-    exact bytes supplied by the process before normalization. *)
+(** [normalize raw] replaces each invalid UTF-8 byte with [?].
+
+    The replacement preserves byte offsets and capture limits.
+
+    [retained_raw_sha256] identifies the original bytes. *)
 
 val valid_sha256 : string -> bool
 (** [valid_sha256 value] accepts canonical lowercase SHA-256 hex only. *)

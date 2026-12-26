@@ -5,6 +5,7 @@ type t = {
 }
 
 let byte value index = Char.code value.[index]
+
 let continuation value index =
   let value = byte value index in
   value >= 0x80 && value <= 0xbf
@@ -23,8 +24,7 @@ let valid_sequence_length value index =
       && continuation value (index + 2)
     then 3
     else 0
-  else if
-    (first >= 0xe1 && first <= 0xec) || (first >= 0xee && first <= 0xef)
+  else if (first >= 0xe1 && first <= 0xec) || (first >= 0xee && first <= 0xef)
   then
     if
       index + 2 < limit
@@ -83,8 +83,7 @@ let normalize raw =
   {
     contents = Bytes.unsafe_to_string contents;
     encoding_errors = !errors;
-    retained_raw_sha256 =
-      Digestif.SHA256.(to_hex (digest_string raw));
+    retained_raw_sha256 = Digestif.SHA256.(to_hex (digest_string raw));
   }
 
 let valid_sha256 value =

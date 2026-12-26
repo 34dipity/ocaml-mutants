@@ -6,11 +6,10 @@ type captured = private {
   total_bytes : int;
   retained_raw_sha256 : string;
   encoding_errors : int;
-  (** Exact bytes retained only while composing live stage/timeout captures.
-      Decoded reports deliberately carry [None]: their normalized JSON text
-      and raw digest are evidence, but the pre-normalized bytes are not
-      recoverable from the document. *)
   raw_for_merge : string option;
+      (** Live captures keep the original bytes for merging.
+
+          Decoded reports contain [None] because the JSON omits raw bytes. *)
 }
 
 type stage_result = {

@@ -16,6 +16,29 @@ let check_resolution label ~managed ~input ~build_dir expected =
     (Engine.Test_command.resolve command build_dir)
 
 let test_dune_stages_receive_private_build_directories () =
+  check_resolution "build context targets" ~managed:true
+    ~input:
+      [
+        "dune";
+        "build";
+        "--force";
+        "_build/default/test/oracle.ok";
+        "./_build/install/default/bin/oracle";
+        "_build_extra/target";
+        "src/_build/data";
+      ]
+    ~build_dir:"private"
+    [
+      "dune";
+      "build";
+      "--build-dir";
+      "private";
+      "--force";
+      "private/default/test/oracle.ok";
+      "private/install/default/bin/oracle";
+      "_build_extra/target";
+      "src/_build/data";
+    ];
   check_resolution "build" ~managed:true
     ~input:[ "dune"; "build"; "--force"; "@@semantic-oracle" ]
     ~build_dir:"worker-3-stage-1"

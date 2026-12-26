@@ -42,6 +42,11 @@ def _contract(suite: str, group: str, index: int) -> subprocess.CompletedProcess
 class FocusedContracts(unittest.TestCase):
     """Propagate native assertion failures to unittest."""
 
+    def test_private_targets(self) -> None:
+        result = _contract("test_command", "resolution", 0)
+        if result.returncode:
+            self.fail(result.stdout)
+
     def test_capture_encoding_errors(self) -> None:
         result = _contract("run_report_consistency", "codec", 9)
         if result.returncode:

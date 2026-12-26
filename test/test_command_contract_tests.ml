@@ -36,6 +36,15 @@ let test_dune_stages_receive_private_build_directories () =
     [ "dune"; "test"; "--build-dir"; "worker-1-stage-2"; "pkg" ]
 
 let test_explicit_or_unmanaged_commands_are_unchanged () =
+  List.iter
+    (fun option ->
+      let input = [ "dune"; "runtest"; option ^ "=shared"; "--force" ] in
+      check_resolution "joined abbreviation" ~managed:false ~input
+        ~build_dir:"private" input;
+      let input = [ "dune"; "build"; option; "shared"; "@@oracle" ] in
+      check_resolution "separated abbreviation" ~managed:false ~input
+        ~build_dir:"private" input)
+    [ "--build-d"; "--build-di" ];
   check_resolution "explicit separated build dir" ~managed:false
     ~input:[ "dune"; "build"; "--build-dir"; "shared"; "@@oracle" ]
     ~build_dir:"private"

@@ -115,7 +115,8 @@ The analysis build and the configured baseline tests must pass before mutation s
 After instrumentation, the engine repeats the baseline with no active mutant to verify semantic preservation.
 Each baseline stage and mutation worker gets a private directory for `dune build`, `dune runtest`, and `dune test`.
 The engine redirects targets under `_build/` to the private directory and disables the shared Dune cache during mutation runs.
-Other commands and stages with an explicit build directory run sequentially unless you set `test.parallel_safe = true`.
+Only the default `dune runtest --force` command runs in parallel without an explicit opt-in.
+Set `test.parallel_safe = true` for custom stages only if concurrent tests can safely share external resources.
 
 On POSIX, test commands run in their own session and the complete process group
 is terminated on timeout. On Windows, a private helper waits for its parent to

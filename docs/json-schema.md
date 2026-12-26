@@ -29,13 +29,16 @@ surface through exit code 2. A score of 100 therefore coincides with exit
 code 0. The engine records the score as diagnostic output; it applies no
 threshold policy to it.
 
-Each executed mutant has a concrete versioned rule and separate bounded stdout
-and stderr captures. Every capture records its total byte count, truncation
-flag, `encoding_errors`, and `retained_raw_sha256`. Well-formed UTF-8 is retained
-byte-for-byte. Each byte that cannot participate in a well-formed UTF-8 scalar
-is represented by one ASCII `?`, preserving the capture's byte length and
-offsets; the error counter and digest identify the exact pre-normalized retained
-bytes without allowing process output to make the JSON document ill-formed.
+Each executed mutant records a versioned rule and separate bounded stdout and stderr captures.
+Every capture records the retained text, total byte count, and truncation flag.
+The writer preserves valid UTF-8 and replaces each invalid byte with one ASCII `?` to preserve byte offsets.
+It records the replacement count as `encoding_errors` and the SHA-256 digest of the retained bytes before replacement as `retained_raw_sha256`.
+
+The pre-release v1 schema distinguishes the earlier three-field capture from the extended capture by the presence of both metadata fields.
+The reader derives the digest from the retained UTF-8 bytes of an earlier capture and sets the error count to zero.
+It rejects partial metadata, malformed text, and more errors than question marks.
+Update validators before updating the writer because earlier schemas reject the extra fields.
+Keep the original file when using an earlier CLI because it omits both fields when exporting JSON.
 IDs include the 20-hex display prefix and the full SHA-256 identity. A timeout
 retry retains the initial timeout and serial retry as separate attempts,
 including each attempt's outcome, stage timings, duration, and captured output.

@@ -71,10 +71,12 @@ directory = "team-cache"
 - `test.baseline_runs`: positive integer, default 3. Every stage is measured
   this many times; the complete per-stage observations remain in the native
   report.
-- `test.parallel_safe` permits concurrent commands when the engine cannot isolate them.
+- `test.parallel_safe` permits concurrent execution of custom stages.
+  Without permission, the engine uses one worker unless every stage runs exactly `dune runtest --force`.
+  Private build directories cannot isolate shared fixtures or services.
   The engine gives each baseline stage and mutation worker a private build directory for `dune build`, `dune runtest`, and `dune test`.
   A target such as `_build/default/test/oracle.ok` keeps its context and path inside the private directory.
-  Stages with an explicit `--build-dir`, including `--build-d` and `--build-di`, keep their arguments and require the opt-in to run in parallel.
+  Stages with an explicit `--build-dir`, including `--build-d` and `--build-di`, keep their arguments.
 - `execution.jobs`: positive worker count.
 - `cache.mode`: `"auto"`, `"on"`, or `"off"`. `auto` is proof-gated off until
   every cache input is represented. `on` is an explicit opt-in; its write

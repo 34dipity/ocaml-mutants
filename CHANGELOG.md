@@ -9,10 +9,12 @@ for its CLI, TOML schema, and JSON schema.
 
 - Native reports preserve valid UTF-8 and replace each invalid byte with an ASCII `?`.
   Each output capture records the number of replacements and the SHA-256 digest of the original retained bytes.
-  The change affects the pre-release `run-report-v1` schema.
+  The pre-release `run-report-v1` reader still accepts earlier captures with neither field.
+  Update schema validators before using the updated CLI.
 - Each baseline stage and mutation worker uses a private build directory for managed Dune commands.
   Targets under `_build/` follow the private directory.
   An explicit build directory takes precedence.
+  Custom stages still require `test.parallel_safe = true` for concurrent execution.
 
 ## [0.1.0] - 2026-08-20
 

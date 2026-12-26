@@ -516,7 +516,8 @@ let run_mutants ~cancel ~root ~config ~store ~key ~sources ~fresh ~timeout
   let jobs =
     if
       List.for_all
-        (fun (stage : Config.stage) -> Test_command.dune_managed stage.command)
+        (fun (stage : Config.stage) ->
+          Core.Nonempty_argv.equal stage.command Config.defaults.test.command)
         config.Config.test.stages
       || config.Config.test.parallel_safe
     then

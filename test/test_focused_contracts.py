@@ -52,6 +52,11 @@ class FocusedContracts(unittest.TestCase):
         if result.returncode:
             self.fail(result.stdout)
 
+    def test_legacy_capture(self) -> None:
+        result = _contract("run_report_consistency", "codec", 10)
+        if result.returncode:
+            self.fail(result.stdout)
+
     def test_explicit_build_directory(self) -> None:
         result = _contract("test_command", "resolution", 1)
         if result.returncode:

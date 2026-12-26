@@ -2002,10 +2002,18 @@ let captured_of_json json =
   let contents = json |> member "contents" |> to_string in
   let truncated = json |> member "truncated" |> to_bool in
   let total_bytes = json |> member "total_bytes" |> to_int in
-  let retained_raw_sha256 = json |> member "retained_raw_sha256" |> to_string in
-  let encoding_errors = json |> member "encoding_errors" |> to_int in
   let retained_bytes = String.length contents in
   let normalized = Evidence_text.normalize contents in
+  let fields = to_assoc json in
+  let* retained_raw_sha256, encoding_errors =
+    match
+      ( List.assoc_opt "retained_raw_sha256" fields,
+        List.assoc_opt "encoding_errors" fields )
+    with
+    | None, None -> Ok (normalized.retained_raw_sha256, 0)
+    | Some digest, Some errors -> Ok (to_string digest, to_int errors)
+    | _ -> Error "captured output has incomplete encoding metadata"
+  in
   if normalized.encoding_errors <> 0 then
     Error "captured contents is not well-formed UTF-8"
   else if not (Evidence_text.valid_sha256 retained_raw_sha256) then

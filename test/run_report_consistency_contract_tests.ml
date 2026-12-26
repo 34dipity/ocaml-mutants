@@ -477,6 +477,34 @@ let test_capture_is_utf8_safe_and_retains_raw_identity () =
           (replace_member "contents" (`String "\240\130\152\186")))
        encoded)
 
+let test_legacy_capture_metadata () =
+  let encoded = Engine.Run_store.run_to_yojson (base_run ()) in
+  let adapt = map_first "mutants" in
+  let legacy capture =
+    capture
+    |> remove_member "retained_raw_sha256"
+    |> remove_member "encoding_errors"
+  in
+  let previous =
+    encoded
+    |> adapt (map_member "stdout" legacy)
+    |> adapt (map_member "stderr" legacy)
+  in
+  let restored = decode "capture before the metadata extension" previous in
+  Alcotest.(check string)
+    "the original UTF-8 bytes determine both capture fields"
+    (Yojson.Safe.to_string encoded)
+    (Yojson.Safe.to_string (Engine.Run_store.run_to_yojson restored));
+  List.iter
+    (fun field ->
+      reject
+        ("partial metadata without " ^ field)
+        (adapt (map_member "stdout" (remove_member field)) encoded);
+      reject
+        ("null metadata for " ^ field)
+        (adapt (map_member "stdout" (replace_member field `Null)) encoded))
+    [ "retained_raw_sha256"; "encoding_errors" ]
+
 let timed_out_mutant =
   mutant ~path:"lib/timed_out.ml" ~source:"true" ~rule_name:"true-to-false@1"
     ~replacement:"false"
@@ -528,5 +556,7 @@ let () =
             test_execution_evidence_is_self_consistent;
           Alcotest.test_case "capture is UTF-8 safe and raw-addressed" `Quick
             test_capture_is_utf8_safe_and_retains_raw_identity;
+          Alcotest.test_case "legacy captures retain their bytes" `Quick
+            test_legacy_capture_metadata;
         ] );
     ]

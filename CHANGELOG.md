@@ -190,5 +190,5 @@ for its CLI, TOML schema, and JSON schema.
 - Windows, Linux, and macOS local development and dogfood tasks, with the
   complete test suite green on every CI platform row.
 
-[Unreleased]: https://github.com/P4suta/ocaml-mutants/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/P4suta/ocaml-mutants/releases/tag/v0.1.0
+[Unreleased]: https://github.com/34dipity/ocaml-mutants/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/34dipity/ocaml-mutants/releases/tag/v0.1.0

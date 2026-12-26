@@ -457,6 +457,15 @@ let test_capture_is_utf8_safe_and_retains_raw_identity () =
     (map_first "mutants"
        (map_member "stdout" (replace_member "encoding_errors" (`Int (-1))))
        encoded);
+  reject "encoding errors without replacement bytes"
+    (map_first "mutants"
+       (map_member "stderr" (replace_member "encoding_errors" (`Int 1)))
+       encoded);
+  reject "more encoding errors than replacement bytes"
+    (map_first "mutants"
+       (map_member "stdout"
+          (replace_member "encoding_errors" (`Int (String.length raw + 1))))
+       encoded);
   reject "lossless capture with contradictory raw digest"
     (map_first "mutants"
        (map_member "stderr"

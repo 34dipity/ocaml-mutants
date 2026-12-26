@@ -2012,6 +2012,13 @@ let captured_of_json json =
     Error "captured retained_raw_sha256 is not canonical SHA-256"
   else if encoding_errors < 0 then Error "captured encoding_errors is negative"
   else if
+    encoding_errors > 0
+    && encoding_errors
+       > String.fold_left
+           (fun count byte -> if Char.equal byte '?' then count + 1 else count)
+           0 contents
+  then Error "captured encoding_errors exceeds the number of replacement bytes"
+  else if
     encoding_errors = 0
     && not (String.equal retained_raw_sha256 normalized.retained_raw_sha256)
   then Error "captured raw digest contradicts lossless UTF-8 contents"

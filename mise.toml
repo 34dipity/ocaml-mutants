@@ -5,11 +5,11 @@
 # language runtimes. Development-only Python and opam are pinned here; OCaml
 # itself lives in the repo-local switch at ./_opam.
 [tools]
-python = "3.15.2"
-lefthook = "2.2.4"
+python = "3.15.3"
+lefthook = "2.3.3"
 committed = "1.1.12"
-just = "1.59.0"
-typos = "1.52.2"
+just = "1.60.0"
+typos = "1.53.0"
 taplo = "0.10.0"
 actionlint = "1.7.12"
 

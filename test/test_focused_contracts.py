@@ -11,6 +11,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from jsonschema.validators import validator_for
+
 
 def _contract(suite: str, group: str, index: int) -> subprocess.CompletedProcess[str]:
     opam = shutil.which("opam")
@@ -122,6 +124,19 @@ mode = "off"
         result = _contract("run_report_consistency", "codec", 10)
         if result.returncode:
             self.fail(result.stdout)
+
+    def test_capture_schema_accepts_only_complete_metadata(self) -> None:
+        schema = json.loads(
+            Path("schema/run-report-v1.schema.json").read_text(encoding="utf-8")
+        )
+        validator = validator_for(schema)(schema["$defs"]["captured"])
+        previous = {"contents": "", "total_bytes": 0, "truncated": False}
+        self.assertTrue(validator.is_valid(previous))
+        digest = {"retained_raw_sha256": "a" * 64}
+        errors = {"encoding_errors": 0}
+        self.assertTrue(validator.is_valid(previous | digest | errors))
+        self.assertFalse(validator.is_valid(previous | errors))
+        self.assertFalse(validator.is_valid(previous | digest))
 
     def test_explicit_build_directory(self) -> None:
         result = _contract("test_command", "resolution", 1)

@@ -1,6 +1,16 @@
 module Core = Ocaml_mutants_core
 
-type captured = { contents : string; truncated : bool; total_bytes : int }
+type captured = private {
+  contents : string;
+  truncated : bool;
+  total_bytes : int;
+  retained_raw_sha256 : string;
+  encoding_errors : int;
+  raw_for_merge : string option;
+      (** Live captures keep the original bytes for merging.
+
+          Decoded reports contain [None] because the JSON omits raw bytes. *)
+}
 
 type stage_result = {
   name : string;

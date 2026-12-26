@@ -111,12 +111,12 @@ keys are errors with file, line, and column information.
 
 ## Safety and execution model
 
-Before mutation starts, both the analysis build and the configured baseline
-tests must pass. After instrumentation, the baseline runs again with no active
-mutant to verify semantic preservation. Each default Dune test worker receives
-an independent build directory, and Dune's shared compilation cache is
-explicitly disabled during mutation runs so artifacts cannot leak between
-mutants. Custom commands run sequentially unless `test.parallel_safe = true`.
+The analysis build and the configured baseline tests must pass before mutation starts.
+After instrumentation, the engine repeats the baseline with no active mutant to verify semantic preservation.
+Each baseline stage and mutation worker gets a private directory for `dune build`, `dune runtest`, and `dune test`.
+The engine redirects targets under `_build/` to the private directory and disables the shared Dune cache during mutation runs.
+Only the default `dune runtest --force` command runs in parallel without an explicit opt-in.
+Set `test.parallel_safe = true` for custom stages only if concurrent tests can safely share external resources.
 
 On POSIX, test commands run in their own session and the complete process group
 is terminated on timeout. On Windows, a private helper waits for its parent to

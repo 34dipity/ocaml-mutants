@@ -28,16 +28,11 @@ let test_dune_stages_receive_private_build_directories () =
       "@@semantic-oracle";
     ];
   check_resolution "runtest" ~managed:true
-    ~input:[ "dune"; "runtest"; "--force" ] ~build_dir:"baseline-stage-0"
-    [
-      "dune";
-      "runtest";
-      "--build-dir";
-      "baseline-stage-0";
-      "--force";
-    ];
-  check_resolution "test" ~managed:true
-    ~input:[ "dune"; "test"; "pkg" ] ~build_dir:"worker-1-stage-2"
+    ~input:[ "dune"; "runtest"; "--force" ]
+    ~build_dir:"baseline-stage-0"
+    [ "dune"; "runtest"; "--build-dir"; "baseline-stage-0"; "--force" ];
+  check_resolution "test" ~managed:true ~input:[ "dune"; "test"; "pkg" ]
+    ~build_dir:"worker-1-stage-2"
     [ "dune"; "test"; "--build-dir"; "worker-1-stage-2"; "pkg" ]
 
 let test_explicit_or_unmanaged_commands_are_unchanged () =
@@ -52,8 +47,8 @@ let test_explicit_or_unmanaged_commands_are_unchanged () =
   check_resolution "unmanaged dune command" ~managed:false
     ~input:[ "dune"; "exec"; "tool" ] ~build_dir:"private"
     [ "dune"; "exec"; "tool" ];
-  check_resolution "non-dune command" ~managed:false
-    ~input:[ "make"; "test" ] ~build_dir:"private" [ "make"; "test" ]
+  check_resolution "non-dune command" ~managed:false ~input:[ "make"; "test" ]
+    ~build_dir:"private" [ "make"; "test" ]
 
 let () =
   Alcotest.run "Test command isolation"

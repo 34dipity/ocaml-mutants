@@ -40,7 +40,6 @@ let stages evidence =
 
 let slowest (evidence : evidence) = evidence.slowest
 let was_interrupted incomplete = incomplete.kind = Cancellation
-
 let test_command = Test_command.resolve
 
 let slowest_duration = function

@@ -413,8 +413,7 @@ let test_capture_is_utf8_safe_and_retains_raw_identity () =
   Alcotest.(check string)
     "invalid bytes are replaced without shifting byte offsets"
     "valid:\226\152\186 invalid:????\n" capture.contents;
-  Alcotest.(check int)
-    "every invalid byte is counted" 4 capture.encoding_errors;
+  Alcotest.(check int) "every invalid byte is counted" 4 capture.encoding_errors;
   Alcotest.(check string)
     "the exact retained raw bytes remain digest-addressable"
     "213465931796ffb52be0dd7277731540263d8393429bd3060d4bf694daf2a6af"
@@ -426,10 +425,15 @@ let test_capture_is_utf8_safe_and_retains_raw_identity () =
   let first = List.hd base.results in
   let encoded =
     Engine.Run_store.run_to_yojson
-      { base with results = { first with stdout = capture } :: List.tl base.results }
+      {
+        base with
+        results = { first with stdout = capture } :: List.tl base.results;
+      }
   in
   let open Yojson.Safe.Util in
-  let encoded_capture = encoded |> member "mutants" |> index 0 |> member "stdout" in
+  let encoded_capture =
+    encoded |> member "mutants" |> index 0 |> member "stdout"
+  in
   Alcotest.(check string)
     "JSON contains only valid UTF-8 evidence" capture.contents
     (encoded_capture |> member "contents" |> to_string);
@@ -440,7 +444,10 @@ let test_capture_is_utf8_safe_and_retains_raw_identity () =
     "JSON records the raw identity" capture.retained_raw_sha256
     (encoded_capture |> member "retained_raw_sha256" |> to_string);
   check_round_trip "capture with invalid raw bytes"
-    { base with results = { first with stdout = capture } :: List.tl base.results };
+    {
+      base with
+      results = { first with stdout = capture } :: List.tl base.results;
+    };
   reject "capture with malformed raw digest"
     (map_first "mutants"
        (map_member "stdout"

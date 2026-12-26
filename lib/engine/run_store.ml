@@ -2002,9 +2002,7 @@ let captured_of_json json =
   let contents = json |> member "contents" |> to_string in
   let truncated = json |> member "truncated" |> to_bool in
   let total_bytes = json |> member "total_bytes" |> to_int in
-  let retained_raw_sha256 =
-    json |> member "retained_raw_sha256" |> to_string
-  in
+  let retained_raw_sha256 = json |> member "retained_raw_sha256" |> to_string in
   let encoding_errors = json |> member "encoding_errors" |> to_int in
   let retained_bytes = String.length contents in
   let normalized = Evidence_text.normalize contents in
@@ -2012,8 +2010,7 @@ let captured_of_json json =
     Error "captured contents is not well-formed UTF-8"
   else if not (Evidence_text.valid_sha256 retained_raw_sha256) then
     Error "captured retained_raw_sha256 is not canonical SHA-256"
-  else if encoding_errors < 0 then
-    Error "captured encoding_errors is negative"
+  else if encoding_errors < 0 then Error "captured encoding_errors is negative"
   else if
     encoding_errors = 0
     && not (String.equal retained_raw_sha256 normalized.retained_raw_sha256)
@@ -2030,7 +2027,7 @@ let captured_of_json json =
         total_bytes;
         retained_raw_sha256;
         encoding_errors;
-        raw_for_merge = if encoding_errors = 0 then Some contents else None;
+        raw_for_merge = (if encoding_errors = 0 then Some contents else None);
       }
 
 let stage_result_to_json (stage : stage_result) =

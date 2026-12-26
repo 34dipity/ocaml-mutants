@@ -114,7 +114,11 @@
     },
     "captured": {
       "type": "object",
-      "required": ["contents", "truncated", "total_bytes", "retained_raw_sha256", "encoding_errors"],
+      "required": ["contents", "truncated", "total_bytes"],
+      "dependentRequired": {
+        "retained_raw_sha256": ["encoding_errors"],
+        "encoding_errors": ["retained_raw_sha256"]
+      },
       "properties": {
         "contents": { "type": "string" },
         "truncated": { "type": "boolean" },
